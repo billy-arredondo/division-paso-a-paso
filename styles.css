@@ -63,6 +63,22 @@ header {
 .theme-toggle {
   float: right;
   margin: 0 0 12px 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+}
+.theme-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+.theme-icon-moon,
+:root[data-theme="dark"] .theme-icon-sun {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-moon {
+  display: block;
 }
 .eyebrow {
   font-size: 0.76rem;

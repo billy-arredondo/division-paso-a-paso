@@ -22,7 +22,7 @@ try {
 
 function applyTheme() {
   document.documentElement.dataset.theme = darkTheme ? "dark" : "light";
-  themeToggle.textContent = `Tema: ${darkTheme ? "oscuro" : "claro"}`;
+  themeToggle.title = `Cambiar al tema ${darkTheme ? "claro" : "oscuro"}`;
   themeToggle.setAttribute("aria-pressed", String(darkTheme));
 }
 
