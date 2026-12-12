@@ -9,6 +9,34 @@ function input(id: string): HTMLInputElement {
   return $(id) as HTMLInputElement;
 }
 
+const themeToggle = $("theme-toggle");
+let darkTheme = window.matchMedia("(prefers-color-scheme: dark)").matches;
+try {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    darkTheme = savedTheme === "dark";
+  }
+} catch {
+  // La aplicación sigue funcionando si el almacenamiento no está disponible.
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = darkTheme ? "dark" : "light";
+  themeToggle.textContent = `Tema: ${darkTheme ? "oscuro" : "claro"}`;
+  themeToggle.setAttribute("aria-pressed", String(darkTheme));
+}
+
+themeToggle.addEventListener("click", () => {
+  darkTheme = !darkTheme;
+  applyTheme();
+  try {
+    localStorage.setItem("theme", darkTheme ? "dark" : "light");
+  } catch {
+    // El tema seguirá activo durante esta visita.
+  }
+});
+applyTheme();
+
 let result: Result | null = null;
 let subtract = true;
 

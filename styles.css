@@ -6,6 +6,39 @@
   --line: #dce7e7;
   --paper: #fff;
   --bg: #f4f8f7;
+  --field-border: #bdcecf;
+  --generate-border: #a6c8c3;
+  --generate-bg: #eff8f5;
+  --generate-hover: #dcefe9;
+  --toggle-bg: #eff5f4;
+  --board-bg: #fcfefd;
+  --grid: #e9f1ef;
+  --stat-bg: #edf6f3;
+  --added: #748d88;
+  --product: #536b77;
+  --error: #a12727;
+  --primary-text: #fff;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e4efed;
+  --muted: #b0c2c0;
+  --accent: #82d8c9;
+  --line: #395350;
+  --paper: #1c302e;
+  --bg: #10211f;
+  --field-border: #55716d;
+  --generate-border: #557c75;
+  --generate-bg: #263f3a;
+  --generate-hover: #34554d;
+  --toggle-bg: #142724;
+  --board-bg: #172a27;
+  --grid: #29413d;
+  --stat-bg: #263f3a;
+  --added: #a4bbb5;
+  --product: #b3c9c4;
+  --error: #ffaaaa;
+  --primary-text: #10211f;
 }
 * {
   box-sizing: border-box;
@@ -26,6 +59,10 @@ main {
 }
 header {
   margin-bottom: 25px;
+}
+.theme-toggle {
+  float: right;
+  margin: 0 0 12px 12px;
 }
 .eyebrow {
   font-size: 0.76rem;
@@ -70,11 +107,11 @@ p {
 .generate {
   padding: 12px 15px;
   color: var(--accent);
-  border: 1px solid #a6c8c3;
-  background: #eff8f5;
+  border: 1px solid var(--generate-border);
+  background: var(--generate-bg);
 }
 .generate:hover {
-  background: #dcefe9;
+  background: var(--generate-hover);
 }
 .manual-heading {
   margin-bottom: 12px;
@@ -99,10 +136,10 @@ button {
 input,
 select {
   width: 100%;
-  border: 1px solid #bdcecf;
+  border: 1px solid var(--field-border);
   border-radius: 10px;
   padding: 12px;
-  background: white;
+  background: var(--paper);
   color: var(--ink);
 }
 input {
@@ -114,7 +151,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 15px;
-  background: white;
+  background: var(--paper);
   color: var(--ink);
   font-weight: 650;
 }
@@ -126,7 +163,7 @@ select:focus-visible {
 }
 .primary {
   background: var(--accent);
-  color: white;
+  color: var(--primary-text);
   border-color: var(--accent);
   margin-top: 16px;
 }
@@ -140,7 +177,7 @@ select:focus-visible {
   margin-top: 16px;
 }
 #error {
-  color: #a12727;
+  color: var(--error);
   margin-top: 8px;
   font-size: 0.9rem;
 }
@@ -158,7 +195,7 @@ h2 {
 .toggle {
   display: flex;
   gap: 5px;
-  background: #eff5f4;
+  background: var(--toggle-bg);
   border-radius: 12px;
   padding: 4px;
 }
@@ -169,16 +206,16 @@ h2 {
   font-size: 0.88rem;
 }
 .toggle button[aria-pressed="true"] {
-  background: white;
+  background: var(--paper);
   color: var(--accent);
   box-shadow: 0 1px 5px #172b3b18;
 }
 .board-wrap {
   overflow: auto;
-  background-color: #fcfefd;
+  background-color: var(--board-bg);
   background-image:
-    linear-gradient(#e9f1ef 1px, transparent 1px),
-    linear-gradient(90deg, #e9f1ef 1px, transparent 1px);
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 1.65rem 1.65rem;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -204,7 +241,7 @@ h2 {
   font-weight: 750;
 }
 .added {
-  color: #748d88;
+  color: var(--added);
 }
 .divisor,
 .quotient {
@@ -221,10 +258,10 @@ h2 {
 }
 .product,
 .minus {
-  color: #536b77;
+  color: var(--product);
 }
 .rule {
-  border-bottom: 1.5px solid #536b77;
+  border-bottom: 1.5px solid var(--product);
   align-self: stretch;
 }
 .last {
@@ -237,7 +274,7 @@ h2 {
   gap: 12px;
 }
 .stat {
-  background: #edf6f3;
+  background: var(--stat-bg);
   padding: 13px 15px;
   border-radius: 12px;
   overflow-wrap: anywhere;
