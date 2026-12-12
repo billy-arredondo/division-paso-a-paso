@@ -8,6 +8,14 @@ const html = {
 const assets = new Map([
   ["/", html],
   ["/index.html", html],
+  ...["division.js", "render.js"].map((file) => [
+    `/${file}`,
+    { file: new URL(`./dist/${file}`, import.meta.url), type: "text/javascript; charset=utf-8" },
+  ] as const),
+  [
+    "/styles.css",
+    { file: new URL("./dist/styles.css", import.meta.url), type: "text/css; charset=utf-8" },
+  ],
   [
     "/app.js",
     {

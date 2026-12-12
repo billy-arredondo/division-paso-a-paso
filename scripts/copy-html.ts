@@ -1,6 +1,7 @@
 import { copyFile } from "node:fs/promises";
 
-const source = new URL("../index.html", import.meta.url);
-const destination = new URL("../dist/index.html", import.meta.url);
-
-await copyFile(source, destination);
+await Promise.all(
+  ["index.html", "styles.css"].map((file) =>
+    copyFile(new URL(`../${file}`, import.meta.url), new URL(`../dist/${file}`, import.meta.url)),
+  ),
+);

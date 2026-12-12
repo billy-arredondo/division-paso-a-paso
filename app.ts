@@ -1,86 +1,5 @@
-type Step = {
-  partial: bigint;
-  product: bigint;
-  remainder: bigint;
-  index: number;
-  digit: number;
-  start: number;
-};
-
-type Result = {
-  dividend: string;
-  divisor: string;
-  quotient: string;
-  remainder: bigint;
-  steps: Step[];
-  decimalStart: number;
-  repeating: boolean;
-  truncated: boolean;
-};
-
-function divide(
-  dividend: bigint,
-  divisor: bigint,
-  decimalPlaces: number,
-): Result {
-  if (
-    dividend < 0n ||
-    divisor <= 0n ||
-    !Number.isInteger(decimalPlaces) ||
-    decimalPlaces < 0 ||
-    decimalPlaces > 12
-  )
-    throw new Error("Valores no válidos.");
-  const digits = dividend.toString();
-  const steps: Step[] = [];
-  let remainder = 0n,
-    quotient = "",
-    started = false,
-    extra = "",
-    repeating = false;
-  const seen = new Set<string>();
-
-  function consume(char: string, index: number, fractional: boolean) {
-    const partial = remainder * 10n + BigInt(char);
-    const digit = Number(partial / divisor);
-    const product = BigInt(digit) * divisor;
-    remainder = partial - product;
-    if (!fractional && !started && digit === 0 && index < digits.length - 1)
-      return;
-    started = true;
-    if (fractional) extra += digit;
-    else quotient += digit;
-    steps.push({
-      partial,
-      product,
-      remainder,
-      digit,
-      index,
-      start: index - partial.toString().length + 1,
-    });
-  }
-
-  [...digits].forEach((char, index) => consume(char, index, false));
-  const wholeRemainder = remainder;
-  for (let i = 0; i < decimalPlaces && remainder !== 0n; i++) {
-    const key = remainder.toString();
-    if (seen.has(key)) repeating = true;
-    seen.add(key);
-    consume("0", digits.length + i, true);
-  }
-  if (extra && remainder !== 0n && seen.has(remainder.toString()))
-    repeating = true;
-  return {
-    dividend: digits + "0".repeat(extra.length),
-    divisor: divisor.toString(),
-    quotient: quotient + (extra ? "," + extra : ""),
-    remainder: wholeRemainder,
-    steps,
-    decimalStart: digits.length,
-    repeating,
-    truncated: extra.length > 0 && remainder !== 0n,
-  };
-}
+import { divide, type Result } from "./division.js";
+import { draw } from "./render.js";
 
 function $(id: string): HTMLElement {
   return document.getElementById(id)!;
@@ -92,94 +11,6 @@ function input(id: string): HTMLInputElement {
 
 let result: Result | null = null;
 let subtract = true;
-
-function draw() {
-  if (!result) return;
-  const r = result;
-  const hasDecimals = r.dividend.length > r.decimalStart;
-  const col = (index: number) =>
-    index + 2 + (hasDecimals && index >= r.decimalStart ? 1 : 0);
-  const leftCols = r.dividend.length + 1 + (hasDecimals ? 1 : 0);
-  const board = $("board");
-  board.replaceChildren();
-  board.style.gridTemplateColumns = `repeat(${leftCols}, 1.65rem) minmax(5rem, max-content)`;
-
-  function cell(text: string, column: number, row: number, cls = "", span = 1) {
-    const el = document.createElement("span");
-    el.textContent = text;
-    el.className = `cell ${cls}`;
-    el.style.gridColumn = `${column} / span ${span}`;
-    el.style.gridRow = String(row);
-    board.append(el);
-  }
-
-  function numberAt(value: bigint, end: number, row: number, cls = "") {
-    const chars = value.toString();
-    [...chars].forEach((ch, i) =>
-      cell(ch, col(end - chars.length + 1 + i), row, cls),
-    );
-  }
-
-  [...r.dividend].forEach((ch, i) =>
-    cell(ch, col(i), 1, "operand" + (i >= r.decimalStart ? " added" : "")),
-  );
-  if (hasDecimals) cell(",", r.decimalStart + 2, 1, "operand");
-  cell(r.divisor, leftCols + 1, 1, "divisor");
-  cell(r.quotient + (r.truncated ? "…" : ""), leftCols + 1, 2, "quotient");
-  let row = 2;
-  r.steps.forEach((s, i) => {
-    if (i > 0) {
-      numberAt(s.partial, s.index, row++, "partial");
-    }
-    if (subtract) {
-      const width = Math.max(
-        s.partial.toString().length,
-        s.product.toString().length,
-      );
-      const first = col(s.index - width + 1);
-      numberAt(s.product, s.index, row, "product");
-      cell("−", Math.max(1, first - 1), row, "minus");
-      const rule = document.createElement("span");
-      rule.className = "rule";
-      rule.style.gridColumn = `${first} / ${col(s.index) + 1}`;
-      rule.style.gridRow = String(row);
-      board.append(rule);
-      row++;
-    }
-    // In compact mode each next partial already contains the previous remainder.
-    if (subtract || i === r.steps.length - 1)
-      numberAt(
-        s.remainder,
-        s.index,
-        row++,
-        i === r.steps.length - 1 ? "last" : "remainder",
-      );
-  });
-
-  $("quotient-value").textContent = r.quotient + (r.truncated ? "…" : "");
-  $("remainder-value").textContent = r.remainder.toString();
-  $("decimal-note").textContent = r.truncated
-    ? r.repeating
-      ? "El desarrollo decimal es periódico; se muestran las cifras seleccionadas."
-      : "El desarrollo decimal continúa; se muestran las cifras seleccionadas."
-    : hasDecimals
-      ? "El desarrollo decimal es exacto."
-      : "";
-
-  const ol = $("steps");
-  ol.replaceChildren();
-  r.steps.forEach((s, i) => {
-    const li = document.createElement("li");
-    const intro =
-      i === 0
-        ? `Tomamos ${s.partial}.`
-        : `Bajamos el ${r.dividend[s.index]} y obtenemos ${s.partial}.`;
-    li.textContent = `${intro} ${s.partial} ÷ ${r.divisor}: escribimos ${s.digit} en el cociente. ${r.divisor} × ${s.digit} = ${s.product}; ${s.partial} − ${s.product} = ${s.remainder}.`;
-    ol.append(li);
-  });
-  $("with").setAttribute("aria-pressed", String(subtract));
-  $("without").setAttribute("aria-pressed", String(!subtract));
-}
 
 function calculate(event?: Event) {
   event?.preventDefault();
@@ -202,7 +33,7 @@ function calculate(event?: Event) {
     Number(($("precision") as HTMLSelectElement).value),
   );
   $("output").hidden = false;
-  draw();
+  if (result) draw(result, subtract);
 }
 
 // Generación independiente: ningún operando comienza por cero.
@@ -240,11 +71,11 @@ $("generate").addEventListener("click", () => {
 $("form").addEventListener("submit", calculate);
 $("with").addEventListener("click", () => {
   subtract = true;
-  draw();
+  if (result) draw(result, subtract);
 });
 $("without").addEventListener("click", () => {
   subtract = false;
-  draw();
+  if (result) draw(result, subtract);
 });
 $("reset").addEventListener("click", () => {
   result = null;
