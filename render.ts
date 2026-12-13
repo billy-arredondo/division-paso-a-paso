@@ -22,6 +22,19 @@ export function draw(r: Result, subtract: boolean) {
     board.append(el);
   }
 
+  function sideNumber(text: string, row: number, cls: string) {
+    const el = document.createElement("span");
+    el.className = `cell ${cls}`;
+    el.style.gridColumn = String(leftCols + 1);
+    el.style.gridRow = String(row);
+    for (const character of text) {
+      const digit = document.createElement("span");
+      digit.textContent = character;
+      el.append(digit);
+    }
+    board.append(el);
+  }
+
   function numberAt(value: bigint, end: number, row: number, cls = "") {
     const chars = value.toString();
     [...chars].forEach((ch, i) =>
@@ -33,8 +46,8 @@ export function draw(r: Result, subtract: boolean) {
     cell(ch, col(i), 1, "operand" + (i >= r.decimalStart ? " added" : "")),
   );
   if (hasDecimals) cell(",", r.decimalStart + 2, 1, "operand");
-  cell(r.divisor, leftCols + 1, 1, "divisor");
-  cell(r.quotient + (r.truncated ? "…" : ""), leftCols + 1, 2, "quotient");
+  sideNumber(r.divisor, 1, "divisor");
+  sideNumber(r.quotient + (r.truncated ? "…" : ""), 2, "quotient");
   let row = 2;
   r.steps.forEach((s, i) => {
     if (i > 0) {

@@ -261,9 +261,14 @@ h2 {
 }
 .divisor,
 .quotient {
-  text-align: left;
-  padding: 0 10px;
+  display: flex;
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
   border-left: 2px solid var(--ink);
+}
+.divisor > span,
+.quotient > span {
+  flex: 0 0 1.65rem;
 }
 .divisor {
   border-bottom: 2px solid var(--ink);
